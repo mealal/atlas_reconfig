@@ -41,7 +41,7 @@ This Python command-line tool performs MongoDB Atlas cluster force reconfigurati
 ### Basic Syntax
 
 ```bash
-python atlas_failover_cli.py --public-key <PUBLIC_KEY> --private-key <PRIVATE_KEY> <command> [options]
+python atlas_failover_cli.py <command> --public-key <PUBLIC_KEY> --private-key <PRIVATE_KEY> --group-id <PROJECT_ID> --cluster-name <CLUSTER_NAME> [options]
 ```
 
 ### Commands
@@ -51,18 +51,28 @@ python atlas_failover_cli.py --public-key <PUBLIC_KEY> --private-key <PRIVATE_KE
 Convert all read-only and analytics nodes to electable nodes:
 
 ```bash
-python atlas_failover_cli.py --public-key <PUBLIC_KEY> --private-key <PRIVATE_KEY> \
-    force-reconfig --group-id <PROJECT_ID> --cluster-name <CLUSTER_NAME>
+python atlas_failover_cli.py force-reconfig \
+    --public-key <PUBLIC_KEY> --private-key <PRIVATE_KEY> \
+    --group-id <PROJECT_ID> --cluster-name <CLUSTER_NAME>
 ```
 
-**Options:**
+**Required Parameters:**
+- `--public-key`: Atlas API public key
+- `--private-key`: Atlas API private key
+- `--group-id`: Atlas project/group ID
+- `--cluster-name`: Name of the cluster
+
+**Optional Parameters:**
 - `--dry-run`: Preview changes without applying them
 - `--wait`: Wait for cluster to become idle after reconfiguration (timeout: 30 minutes)
+- `--verbose` or `-v`: Enable verbose logging
 
 **Example:**
 ```bash
-python atlas_failover_cli.py --public-key abcd1234 --private-key xyz789 \
-    force-reconfig --group-id 507f1f77bcf86cd799439011 --cluster-name production-cluster --dry-run
+python atlas_failover_cli.py force-reconfig \
+    --public-key abcd1234 --private-key xyz789 \
+    --group-id 507f1f77bcf86cd799439011 --cluster-name production-cluster \
+    --dry-run
 ```
 
 #### 2. Get Cluster Status
@@ -70,27 +80,40 @@ python atlas_failover_cli.py --public-key abcd1234 --private-key xyz789 \
 Check current cluster status:
 
 ```bash
-python atlas_failover_cli.py --public-key <PUBLIC_KEY> --private-key <PRIVATE_KEY> \
-    status --group-id <PROJECT_ID> --cluster-name <CLUSTER_NAME>
+python atlas_failover_cli.py status \
+    --public-key <PUBLIC_KEY> --private-key <PRIVATE_KEY> \
+    --group-id <PROJECT_ID> --cluster-name <CLUSTER_NAME>
 ```
+
+**Required Parameters:**
+- `--public-key`: Atlas API public key
+- `--private-key`: Atlas API private key
+- `--group-id`: Atlas project/group ID
+- `--cluster-name`: Name of the cluster
+
+**Optional Parameters:**
+- `--verbose` or `-v`: Enable verbose logging
 
 #### 3. Get Cluster Configuration
 
 View detailed cluster configuration:
 
 ```bash
-python atlas_failover_cli.py --public-key <PUBLIC_KEY> --private-key <PRIVATE_KEY> \
-    config --group-id <PROJECT_ID> --cluster-name <CLUSTER_NAME>
+python atlas_failover_cli.py config \
+    --public-key <PUBLIC_KEY> --private-key <PRIVATE_KEY> \
+    --group-id <PROJECT_ID> --cluster-name <CLUSTER_NAME>
 ```
 
-**Options:**
+**Required Parameters:**
+- `--public-key`: Atlas API public key
+- `--private-key`: Atlas API private key
+- `--group-id`: Atlas project/group ID
+- `--cluster-name`: Name of the cluster
+
+**Optional Parameters:**
 - `--output json`: Output raw JSON configuration
 - `--output summary`: Output formatted summary (default)
-
-### Global Options
-
 - `--verbose` or `-v`: Enable verbose logging
-- `--help` or `-h`: Show help message
 
 ## Examples
 
@@ -99,8 +122,10 @@ python atlas_failover_cli.py --public-key <PUBLIC_KEY> --private-key <PRIVATE_KE
 Preview what changes would be made without applying them:
 
 ```bash
-python atlas_failover_cli.py --public-key abcd1234 --private-key xyz789 \
-    force-reconfig --group-id 507f1f77bcf86cd799439011 --cluster-name my-cluster --dry-run
+python atlas_failover_cli.py force-reconfig \
+    --public-key abcd1234 --private-key xyz789 \
+    --group-id 507f1f77bcf86cd799439011 --cluster-name my-cluster \
+    --dry-run
 ```
 
 ### 2. Force Reconfigure and Wait
@@ -108,22 +133,27 @@ python atlas_failover_cli.py --public-key abcd1234 --private-key xyz789 \
 Perform force reconfiguration and wait for completion:
 
 ```bash
-python atlas_failover_cli.py --public-key abcd1234 --private-key xyz789 \
-    force-reconfig --group-id 507f1f77bcf86cd799439011 --cluster-name my-cluster --wait --verbose
+python atlas_failover_cli.py force-reconfig \
+    --public-key abcd1234 --private-key xyz789 \
+    --group-id 507f1f77bcf86cd799439011 --cluster-name my-cluster \
+    --wait --verbose
 ```
 
 ### 3. Check Cluster Status
 
 ```bash
-python atlas_failover_cli.py --public-key abcd1234 --private-key xyz789 \
-    status --group-id 507f1f77bcf86cd799439011 --cluster-name my-cluster
+python atlas_failover_cli.py status \
+    --public-key abcd1234 --private-key xyz789 \
+    --group-id 507f1f77bcf86cd799439011 --cluster-name my-cluster
 ```
 
 ### 4. Get Configuration Summary
 
 ```bash
-python atlas_failover_cli.py --public-key abcd1234 --private-key xyz789 \
-    config --group-id 507f1f77bcf86cd799439011 --cluster-name my-cluster --output summary
+python atlas_failover_cli.py config \
+    --public-key abcd1234 --private-key xyz789 \
+    --group-id 507f1f77bcf86cd799439011 --cluster-name my-cluster \
+    --output summary
 ```
 
 

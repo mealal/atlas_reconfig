@@ -367,19 +367,29 @@ def create_parser() -> argparse.ArgumentParser:
     """Create and configure argument parser"""
     parser = argparse.ArgumentParser(
         description="MongoDB Atlas Cluster Force Reconfiguration CLI - Converts read-only and analytics nodes to electable nodes",
-        epilog="Example: python atlas_failover_cli.py --public-key KEY --private-key SECRET force-reconfig --group-id PROJECT_ID --cluster-name my-cluster"
+        epilog="""Examples:
+  # Check cluster status
+  python atlas_failover_cli.py status --public-key KEY --private-key SECRET --group-id PROJECT_ID --cluster-name CLUSTER_NAME
+
+  # Get cluster configuration
+  python atlas_failover_cli.py config --public-key KEY --private-key SECRET --group-id PROJECT_ID --cluster-name CLUSTER_NAME
+
+  # Dry run force reconfiguration
+  python atlas_failover_cli.py force-reconfig --public-key KEY --private-key SECRET --group-id PROJECT_ID --cluster-name CLUSTER_NAME --dry-run
+
+  # Force reconfiguration with wait
+  python atlas_failover_cli.py force-reconfig --public-key KEY --private-key SECRET --group-id PROJECT_ID --cluster-name CLUSTER_NAME --wait --verbose""",
+        formatter_class=argparse.RawDescriptionHelpFormatter
     )
 
-    # Global arguments
-    parser.add_argument("--public-key", required=True, help="Atlas API public key")
-    parser.add_argument("--private-key", required=True, help="Atlas API private key")
-    parser.add_argument("--verbose", "-v", action="store_true", help="Enable verbose logging")
-
-    subparsers = parser.add_subparsers(dest="command", help="Available commands")
+    # Command is now a positional argument (comes first)
+    subparsers = parser.add_subparsers(dest="command", help="Available commands", metavar="command")
 
     # Force reconfigure command
     reconfig_parser = subparsers.add_parser("force-reconfig",
                                           help="Force reconfigure cluster by converting read-only/analytics nodes to electable")
+    reconfig_parser.add_argument("--public-key", required=True, help="Atlas API public key")
+    reconfig_parser.add_argument("--private-key", required=True, help="Atlas API private key")
     reconfig_parser.add_argument("--group-id", required=True, help="Atlas project/group ID")
     reconfig_parser.add_argument("--cluster-name", required=True, help="Cluster name")
     reconfig_parser.add_argument("--dry-run", action="store_true",
@@ -390,12 +400,16 @@ def create_parser() -> argparse.ArgumentParser:
 
     # Get cluster status command
     status_parser = subparsers.add_parser("status", help="Get cluster status")
+    status_parser.add_argument("--public-key", required=True, help="Atlas API public key")
+    status_parser.add_argument("--private-key", required=True, help="Atlas API private key")
     status_parser.add_argument("--group-id", required=True, help="Atlas project/group ID")
     status_parser.add_argument("--cluster-name", required=True, help="Cluster name")
     status_parser.add_argument("--verbose", "-v", action="store_true", help="Enable verbose logging")
 
     # Get cluster configuration command
     config_parser = subparsers.add_parser("config", help="Get current cluster configuration")
+    config_parser.add_argument("--public-key", required=True, help="Atlas API public key")
+    config_parser.add_argument("--private-key", required=True, help="Atlas API private key")
     config_parser.add_argument("--group-id", required=True, help="Atlas project/group ID")
     config_parser.add_argument("--cluster-name", required=True, help="Cluster name")
     config_parser.add_argument("--output", choices=["json", "summary"], default="summary",
