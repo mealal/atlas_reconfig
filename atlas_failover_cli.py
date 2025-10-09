@@ -369,16 +369,16 @@ def create_parser() -> argparse.ArgumentParser:
         description="MongoDB Atlas Cluster Force Reconfiguration CLI - Converts read-only and analytics nodes to electable nodes",
         epilog="""Examples:
   # Check cluster status
-  python atlas_failover_cli.py status --public-key KEY --private-key SECRET --group-id PROJECT_ID --cluster-name CLUSTER_NAME
+  python atlas_failover_cli.py status --public-key KEY --private-key SECRET --project-id PROJECT_ID --cluster-name CLUSTER_NAME
 
   # Get cluster configuration
-  python atlas_failover_cli.py config --public-key KEY --private-key SECRET --group-id PROJECT_ID --cluster-name CLUSTER_NAME
+  python atlas_failover_cli.py config --public-key KEY --private-key SECRET --project-id PROJECT_ID --cluster-name CLUSTER_NAME
 
   # Dry run force reconfiguration
-  python atlas_failover_cli.py force-reconfig --public-key KEY --private-key SECRET --group-id PROJECT_ID --cluster-name CLUSTER_NAME --dry-run
+  python atlas_failover_cli.py force-reconfig --public-key KEY --private-key SECRET --project-id PROJECT_ID --cluster-name CLUSTER_NAME --dry-run
 
   # Force reconfiguration with wait
-  python atlas_failover_cli.py force-reconfig --public-key KEY --private-key SECRET --group-id PROJECT_ID --cluster-name CLUSTER_NAME --wait --verbose""",
+  python atlas_failover_cli.py force-reconfig --public-key KEY --private-key SECRET --project-id PROJECT_ID --cluster-name CLUSTER_NAME --wait --verbose""",
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
 
@@ -390,7 +390,7 @@ def create_parser() -> argparse.ArgumentParser:
                                           help="Force reconfigure cluster by converting read-only/analytics nodes to electable")
     reconfig_parser.add_argument("--public-key", required=True, help="Atlas API public key")
     reconfig_parser.add_argument("--private-key", required=True, help="Atlas API private key")
-    reconfig_parser.add_argument("--group-id", required=True, help="Atlas project/group ID")
+    reconfig_parser.add_argument("--project-id", required=True, help="Atlas project ID")
     reconfig_parser.add_argument("--cluster-name", required=True, help="Cluster name")
     reconfig_parser.add_argument("--dry-run", action="store_true",
                                help="Show what would be changed without applying changes")
@@ -402,7 +402,7 @@ def create_parser() -> argparse.ArgumentParser:
     status_parser = subparsers.add_parser("status", help="Get cluster status")
     status_parser.add_argument("--public-key", required=True, help="Atlas API public key")
     status_parser.add_argument("--private-key", required=True, help="Atlas API private key")
-    status_parser.add_argument("--group-id", required=True, help="Atlas project/group ID")
+    status_parser.add_argument("--project-id", required=True, help="Atlas project ID")
     status_parser.add_argument("--cluster-name", required=True, help="Cluster name")
     status_parser.add_argument("--verbose", "-v", action="store_true", help="Enable verbose logging")
 
@@ -410,7 +410,7 @@ def create_parser() -> argparse.ArgumentParser:
     config_parser = subparsers.add_parser("config", help="Get current cluster configuration")
     config_parser.add_argument("--public-key", required=True, help="Atlas API public key")
     config_parser.add_argument("--private-key", required=True, help="Atlas API private key")
-    config_parser.add_argument("--group-id", required=True, help="Atlas project/group ID")
+    config_parser.add_argument("--project-id", required=True, help="Atlas project ID")
     config_parser.add_argument("--cluster-name", required=True, help="Cluster name")
     config_parser.add_argument("--output", choices=["json", "summary"], default="summary",
                              help="Output format")
@@ -443,7 +443,7 @@ def main():
         # Execute commands
         if args.command == "force-reconfig":
             result = atlas_client.perform_force_reconfiguration(
-                args.group_id, args.cluster_name, dry_run=args.dry_run
+                args.project_id, args.cluster_name, dry_run=args.dry_run
             )
 
             if args.dry_run:
@@ -455,19 +455,19 @@ def main():
 
                 if args.wait:
                     print("Waiting for cluster to become idle...")
-                    success = atlas_client.wait_for_cluster_state(args.group_id, args.cluster_name, "IDLE")
+                    success = atlas_client.wait_for_cluster_state(args.project_id, args.cluster_name, "IDLE")
                     if success:
                         print("Cluster is now idle and reconfiguration is complete")
                     else:
                         print("Warning: Timeout waiting for cluster to become idle")
 
         elif args.command == "status":
-            result = atlas_client.get_cluster_status(args.group_id, args.cluster_name)
+            result = atlas_client.get_cluster_status(args.project_id, args.cluster_name)
             print("Cluster Status:")
             print(json.dumps(result, indent=2))
 
         elif args.command == "config":
-            result = atlas_client.get_cluster_configuration(args.group_id, args.cluster_name)
+            result = atlas_client.get_cluster_configuration(args.project_id, args.cluster_name)
 
             if args.output == "json":
                 print(json.dumps(result, indent=2))
